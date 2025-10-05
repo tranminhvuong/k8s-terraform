@@ -1,0 +1,43 @@
+# Pre-commit configuration for a Terraform project
+# Docs: https://pre-commit.com
+# Run all hooks on demand: pre-commit run -a
+
+minimum_pre_commit_version: "2.20.0"
+
+repos:
+  # General, fast sanity checks
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-merge-conflict
+      - id: detect-private-key
+
+  # Terraform ecosystem hooks
+  - repo: https://github.com/antonbabenko/pre-commit-terraform
+    rev: v1.101.0
+    hooks:
+      # Formats *.tf and *.tfvars files
+      - id: terraform_fmt
+
+      # Validates *.tf files using `terraform validate`
+      - id: terraform_validate
+
+      # Lints using TFLint (runs `tflint --init` automatically)
+      - id: terraform_tflint
+        # Example to pass extra arguments to TFLint; adjust or remove as needed
+        args:
+          - "--args=--call-module-type=mixed"
+
+      # Generates/updates README docs from Terraform module inputs/outputs
+      - id: terraform_docs
+        args:
+          - "--hook-config=--create-file-if-not-exist=true"
+
+      # Static analysis with tfsec
+      - id: terraform_tfsec
+        args:
+          - "--args=--force-all-dirs"
+
+# By default, pre-commit only runs on changed files. Use `pre-commit run -a` to check all files.
