@@ -1,0 +1,15 @@
+# tfsec config
+# Docs: https://aquasecurity.github.io/tfsec/latest/guides/configuration/overview/
+
+severity: MEDIUM
+
+exclude:
+  # Example: ignore specific rule IDs if justified
+  # - AWS012
+  # - AWS017
+
+soft_fail: false
+
+# Uncomment to include modules outside the current working directory
+# include:
+#   - ./modules

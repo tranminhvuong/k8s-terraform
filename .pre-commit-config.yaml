@@ -21,14 +21,10 @@ repos:
       # Formats *.tf and *.tfvars files
       - id: terraform_fmt
 
-      # Validates *.tf files using `terraform validate`
-      - id: terraform_validate
-
       # Lints using TFLint (runs `tflint --init` automatically)
       - id: terraform_tflint
-        # Example to pass extra arguments to TFLint; adjust or remove as needed
         args:
-          - "--args=--call-module-type=mixed"
+          - "--args=--call-module-type=all"
 
       # Generates/updates README docs from Terraform module inputs/outputs
       - id: terraform_docs
@@ -40,4 +36,21 @@ repos:
         args:
           - "--args=--force-all-dirs"
 
-# By default, pre-commit only runs on changed files. Use `pre-commit run -a` to check all files.
+  # Terragrunt hooks validate
+  - repo: local
+    hooks:
+      - id: terragrunt-validate
+        name: Terragrunt validate
+        entry: bash -c 'terragrunt validate --all'
+        language: system
+        pass_filenames: false
+
+  # Local Terragrunt HCL formatter (new CLI syntax)
+  - repo: local
+    hooks:
+      - id: terragrunt-hcl-format
+        name: terragrunt hcl format
+        entry: terragrunt hcl format
+        language: system
+        types: [hcl]
+        files: ".*\\.hcl$"
