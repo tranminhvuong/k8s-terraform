@@ -1,5 +1,5 @@
 locals {
-  project_name = "demo-infra"
+  project_name = "aicore"
   region       = "ap-southeast-1"
   state_bucket = "aicore-infra-v1-tfstate"
   lock_table   = "aicore-infra-v1-tflocks"
@@ -21,4 +21,5 @@ remote_state {
 # Common provider configuration
 inputs = {
   aws_region = local.region
+  project    = local.project_name
 }
