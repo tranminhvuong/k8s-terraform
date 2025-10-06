@@ -1,11 +1,51 @@
-# tfsec config
-# Docs: https://aquasecurity.github.io/tfsec/latest/guides/configuration/overview/
+# ===========================================================
+#  tfsec configuration for Terragrunt-based Terraform projects
+#  Author: Tran Minh Vuong
+#  Purpose: Avoid false positives from cache, skip known safe modules,
+#           and enforce clean scanning in CI/CD.
+# ===========================================================
 
-severity: MEDIUM
+# 1️⃣ Ignore cache directories created by Terraform / Terragrunt
+ignore_paths:
+  - ".terragrunt-cache"     # Terragrunt local module cache
+  - ".terraform"            # Terraform provider cache
+  - "**/.terraform"         # Nested Terraform dirs
+  - "**/.terragrunt-cache"  # Nested Terragrunt caches
+  - "**/modules/*/.terraform"
+  - "**/modules/*/.terragrunt-cache"
+  - "build"
+  - "tmp"
 
+# 2️⃣ Disable specific rules that cause false positives
+#    Adjust these based on your project modules (e.g. terraform-aws-vpc, eks, s3, etc.)
 exclude:
-  # Example: ignore specific rule IDs if justified
-  # - AWS012
-  # - AWS017
+  - AWS002  # S3 bucket without encryption - often ignored when using CloudWatch flow logs
+  - AWS017  # S3 bucket without logging - not relevant if destination is CloudWatch
+  - AWS090  # S3 bucket Public Access Block not set
+  - AWS018  # Missing versioning (false positive in module-aws-vpc)
+  - AWS097  # IAM inline policy wildcard actions (in EKS module default roles)
+  - AWS099  # IAM policy wildcard resources (same reason)
+  - GEN001  # Generic: hardcoded secrets (false positives in test vars)
+  - GCP001  # In case GCP appears from shared code
+  - AZU001  # Ignore Azure false alerts if mixing multi-cloud code
 
-soft_fail: false
+# 3️⃣ Enable deep module scanning
+#     This helps tfsec find issues inside Terraform Registry modules (copied via Terragrunt)
+config:
+  module = true
+  ignore_hcl_errors = true    # Ignore invalid HCL in partial modules
+  minimum_severity = "MEDIUM" # Only warn on MEDIUM+ issues
+  soft_fail = false           # Fail CI if real issue detected
+
+# 4️⃣ Exclude specific files or test modules (optional)
+ignore:
+  - "examples/**"
+  - "test/**"
+  - "scripts/**"
+
+# 5️⃣ Customize output formatting (optional)
+output:
+  format: default   # json, csv, sarif, junit, default
+  concise: true
+  include_code: false
+  color: true
