@@ -9,7 +9,3 @@ exclude:
   # - AWS017
 
 soft_fail: false
-
-# Uncomment to include modules outside the current working directory
-# include:
-#   - ./modules
