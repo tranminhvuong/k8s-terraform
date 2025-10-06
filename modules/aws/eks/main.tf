@@ -150,9 +150,7 @@ resource "aws_eks_node_group" "main" {
     max_unavailable = 1
   }
 
-  remote_access {
-    source_security_group_ids = [aws_security_group.eks_nodes.id]
-  }
+
 
   labels = var.node_labels
 
