@@ -47,24 +47,7 @@ resource "aws_iam_role_policy_attachment" "eks_cluster_policy" {
   role       = aws_iam_role.eks_cluster.name
 }
 
-# EKS Cluster Security Group
-resource "aws_security_group" "eks_cluster" {
-  name_prefix = "${var.cluster_name}-cluster-"
-  vpc_id      = var.vpc_id
-  description = "Security group for EKS cluster control plane"
 
-  egress {
-    description = "Allow all outbound traffic for EKS cluster communication"
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = [var.vpc_cidr_block]
-  }
-
-  tags = merge(var.tags, {
-    Name = "${var.cluster_name}-cluster-sg"
-  })
-}
 
 # EKS Cluster
 resource "aws_eks_cluster" "main" {
@@ -76,7 +59,7 @@ resource "aws_eks_cluster" "main" {
     subnet_ids              = var.private_subnet_ids
     endpoint_private_access = var.cluster_endpoint_private_access
     endpoint_public_access  = var.cluster_endpoint_public_access
-    security_group_ids      = [aws_security_group.eks_cluster.id]
+    security_group_ids      = [var.cluster_security_group_id]
   }
 
   encryption_config {
@@ -159,6 +142,9 @@ resource "aws_eks_node_group" "main" {
     aws_iam_role_policy_attachment.eks_cni_policy,
     aws_iam_role_policy_attachment.eks_container_registry_policy,
   ]
+
+  # Use security group from security-groups module
+  # This will be handled by launch template or node group configuration
 
   tags = var.tags
 }

@@ -1,4 +1,6 @@
-# Additional security group rules for EKS cluster
+# Security Group Rules for cross-group communication
+
+# Allow cluster to communicate with nodes
 resource "aws_security_group_rule" "cluster_ingress_workstation_https" {
   description       = "Allow workstation to communicate with the cluster API Server"
   type              = "ingress"
@@ -7,43 +9,6 @@ resource "aws_security_group_rule" "cluster_ingress_workstation_https" {
   protocol          = "tcp"
   cidr_blocks       = [var.vpc_cidr_block]
   security_group_id = aws_security_group.eks_cluster.id
-}
-
-# Security group for worker nodes
-resource "aws_security_group" "eks_nodes" {
-  name_prefix = "${var.cluster_name}-nodes-"
-  vpc_id      = var.vpc_id
-  description = "Security group for EKS worker nodes"
-
-  egress {
-    description = "Allow outbound traffic to VPC for node communication"
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = [var.vpc_cidr_block]
-  }
-
-  #tfsec:ignore:aws-ec2-no-public-egress-sgr
-  egress {
-    description = "Allow HTTPS outbound for pulling container images"
-    from_port   = 443
-    to_port     = 443
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-
-  #tfsec:ignore:aws-ec2-no-public-egress-sgr
-  egress {
-    description = "Allow DNS outbound"
-    from_port   = 53
-    to_port     = 53
-    protocol    = "udp"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-
-  tags = merge(var.tags, {
-    Name = "${var.cluster_name}-nodes-sg"
-  })
 }
 
 # Allow nodes to communicate with each other
@@ -77,4 +42,30 @@ resource "aws_security_group_rule" "cluster_nodes_outbound" {
   protocol                 = "tcp"
   source_security_group_id = aws_security_group.eks_nodes.id
   security_group_id        = aws_security_group.eks_cluster.id
+}
+
+# Allow ALB to communicate with nodes (if ALB SG is created)
+resource "aws_security_group_rule" "alb_to_nodes_http" {
+  count = var.create_alb_sg ? 1 : 0
+
+  description              = "Allow ALB to communicate with nodes on HTTP"
+  type                     = "ingress"
+  from_port                = 30000
+  to_port                  = 32767
+  protocol                 = "tcp"
+  source_security_group_id = aws_security_group.alb[0].id
+  security_group_id        = aws_security_group.eks_nodes.id
+}
+
+# Allow nodes to communicate with ALB health checks
+resource "aws_security_group_rule" "nodes_to_alb_health" {
+  count = var.create_alb_sg ? 1 : 0
+
+  description              = "Allow nodes to respond to ALB health checks"
+  type                     = "ingress"
+  from_port                = 10254
+  to_port                  = 10254
+  protocol                 = "tcp"
+  source_security_group_id = aws_security_group.alb[0].id
+  security_group_id        = aws_security_group.eks_nodes.id
 }

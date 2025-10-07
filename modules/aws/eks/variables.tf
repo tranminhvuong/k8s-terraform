@@ -8,11 +8,6 @@ variable "private_subnet_ids" {
   type        = list(string)
 }
 
-variable "vpc_id" {
-  description = "The ID of the VPC where the EKS cluster will be deployed"
-  type        = string
-}
-
 variable "cluster_endpoint_public_access" {
   description = "Whether the Amazon EKS public API server endpoint is enabled"
   type        = bool
@@ -85,7 +80,7 @@ variable "tags" {
   default     = {}
 }
 
-variable "vpc_cidr_block" {
-  description = "The CIDR block of the VPC"
+variable "cluster_security_group_id" {
+  description = "Security group ID for EKS cluster"
   type        = string
 }

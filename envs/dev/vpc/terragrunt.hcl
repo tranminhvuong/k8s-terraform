@@ -11,6 +11,7 @@ inputs = {
   tags = {
     Project = "aicore"
     Env     = "dev"
+    Module  = "vpc"
   }
 
   name_prefix     = "aicore-dev"
