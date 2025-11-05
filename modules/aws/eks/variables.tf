@@ -35,13 +35,19 @@ variable "node_min_size" {
 variable "node_max_size" {
   description = "Maximum number of nodes for the managed node group"
   type        = number
-  default     = 3
+  default     = 21
 }
 
 variable "node_desired_size" {
   description = "Desired number of nodes for the managed node group"
   type        = number
   default     = 2
+}
+
+variable "node_disk_size" {
+  description = "Disk size for the managed node group"
+  type        = number
+  default     = 200
 }
 
 variable "node_instance_types" {

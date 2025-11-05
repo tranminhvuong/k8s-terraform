@@ -38,7 +38,7 @@ data "aws_iam_policy_document" "eks_cluster_assume_role" {
       type        = "Service"
       identifiers = ["eks.amazonaws.com"]
     }
-    actions = ["sts:AssumeRole"]
+    actions = ["sts:AssumeRole", "sts:TagSession"]
   }
 }
 
@@ -58,7 +58,7 @@ resource "aws_eks_cluster" "main" {
   vpc_config {
     subnet_ids              = var.private_subnet_ids
     endpoint_private_access = var.cluster_endpoint_private_access
-    endpoint_public_access  = var.cluster_endpoint_public_access
+    endpoint_public_access  = true
     security_group_ids      = [var.cluster_security_group_id]
   }
 
@@ -75,7 +75,9 @@ resource "aws_eks_cluster" "main" {
     aws_iam_role_policy_attachment.eks_cluster_policy,
   ]
 
-  tags = var.tags
+  tags = merge(var.tags, {
+    "alpha.eksctl.io/cluster-oidc-enabled" = "true"
+  })
 }
 
 # Node Group IAM Role
@@ -122,6 +124,7 @@ resource "aws_eks_node_group" "main" {
   capacity_type   = var.node_capacity_type
   instance_types  = var.node_instance_types
   ami_type        = var.node_ami_type
+  disk_size       = var.node_disk_size
 
   scaling_config {
     desired_size = var.node_desired_size
@@ -158,6 +161,13 @@ resource "aws_eks_addon" "coredns" {
 
   depends_on = [aws_eks_node_group.main]
 }
+# resource "aws_eks_addon" "ebs_csi_driver" {
+#   cluster_name                = aws_eks_cluster.main.name
+#   addon_name                  = "ebs-csi-driver"
+#   addon_version               = "v1.51.0-eksbuild.1"
+#   resolve_conflicts_on_create = "OVERWRITE"
+#   region                      = "ap-southeast-1"
+# }
 
 resource "aws_eks_addon" "kube_proxy" {
   cluster_name                = aws_eks_cluster.main.name

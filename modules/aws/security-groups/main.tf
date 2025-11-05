@@ -14,6 +14,20 @@ resource "aws_security_group" "eks_cluster" {
   name_prefix = "${var.name_prefix}-eks-cluster-"
   vpc_id      = var.vpc_id
   description = "Security group for EKS cluster control plane"
+
+  egress  {
+    cidr_blocks      = [
+      "0.0.0.0/0",
+      "169.254.0.0/16"
+    ]
+    from_port        = 0
+    ipv6_cidr_blocks = []
+    prefix_list_ids  = []
+    protocol         = "-1"
+    security_groups  = []
+    self             = false
+    to_port          = 0
+  }
   egress {
     cidr_blocks      = []
     description      = "Allow the cluster control plane to communicate with worker node kubelet and kube-proxy"
@@ -46,6 +60,20 @@ resource "aws_security_group" "eks_nodes" {
   name_prefix = "${var.name_prefix}-eks-nodes-"
   vpc_id      = var.vpc_id
   description = "Security group for EKS worker nodes"
+
+  egress {
+    cidr_blocks      = [
+        "0.0.0.0/0",
+        "169.254.0.0/16",
+      ]
+    from_port        = 0
+    ipv6_cidr_blocks = []
+    prefix_list_ids  = []
+    protocol         = "-1"
+    security_groups  = []
+    self             = false
+    to_port          = 0
+  }
 
   egress {
     description = "Allow outbound traffic to VPC for node communication"
