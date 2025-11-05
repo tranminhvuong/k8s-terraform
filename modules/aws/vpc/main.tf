@@ -29,7 +29,7 @@ resource "aws_subnet" "public" {
   availability_zone       = var.public_azs[count.index]
   map_public_ip_on_launch = true
   tags = merge({
-    Name = "${var.name_prefix}-public-${var.public_azs[count.index]}"
+    Name                                           = "${var.name_prefix}-public-${var.public_azs[count.index]}"
     "kubernetes.io/cluster/aicore-dev-eks-cluster" = "owned"
     "kubernetes.io/role/elb"                       = "1"
   }, var.tags)

@@ -15,8 +15,8 @@ resource "aws_security_group" "eks_cluster" {
   vpc_id      = var.vpc_id
   description = "Security group for EKS cluster control plane"
 
-  egress  {
-    cidr_blocks      = [
+  egress {
+    cidr_blocks = [
       "0.0.0.0/0",
       "169.254.0.0/16"
     ]
@@ -62,10 +62,10 @@ resource "aws_security_group" "eks_nodes" {
   description = "Security group for EKS worker nodes"
 
   egress {
-    cidr_blocks      = [
-        "0.0.0.0/0",
-        "169.254.0.0/16",
-      ]
+    cidr_blocks = [
+      "0.0.0.0/0",
+      "169.254.0.0/16",
+    ]
     from_port        = 0
     ipv6_cidr_blocks = []
     prefix_list_ids  = []
